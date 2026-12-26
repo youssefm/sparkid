@@ -279,7 +279,9 @@ jobs:
   # Linux glibc (manylinux)
   build-python-linux:
     needs: prepare
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest (26.04): the i686 manylinux2014 container can't resolve
+    # hosts there, so yum fails. https://github.com/PyO3/maturin-action/issues/484
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     strategy:
