@@ -23,6 +23,11 @@ on:
 # jobs only upload prebuilt artifacts. Actions are SHA-pinned for the same reason.
 permissions: {}
 
+env:
+  # Newest maturin that cross-builds 3.13t wheels: 1.14.0+ rejects `-i 3.13t`
+  # when that interpreter isn't installed ("only supported on 3.14 and later").
+  MATURIN_VERSION: v1.13.3
+
 jobs:
   # Gate: verify CI has already passed for the commit being released (wait up to 5 min if in progress)
   ci-check:
@@ -265,7 +270,8 @@ jobs:
         env:
           NEW_VERSION: ${{ needs.prepare.outputs.new_version }}
         run: |
-          npm publish npm-tarball/*.tgz --access public --ignore-scripts
+          # The leading ./ matters: npm reads a bare dir/file.tgz as a GitHub owner/repo
+          npm publish ./npm-tarball/*.tgz --access public --ignore-scripts
           echo "### ✅ Published sparkid@$NEW_VERSION to npm" >> "$GITHUB_STEP_SUMMARY"
 
   # ── Build Python wheels (parallel, multi-platform) ──────────────
@@ -290,6 +296,7 @@ jobs:
       - name: Build wheels
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
           target: ${{ matrix.target }}
           args: --release --out dist -i 3.10 3.11 3.12 3.13 3.13t 3.14 3.14t pypy3.11
           manylinux: auto
@@ -324,6 +331,7 @@ jobs:
       - name: Build wheels
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
           target: ${{ matrix.target }}
           args: --release --out dist -i 3.10 3.11 3.12 3.13 3.13t 3.14 3.14t
           manylinux: musllinux_1_2
@@ -354,12 +362,14 @@ jobs:
       - name: Build wheels — x86_64
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
           target: x86_64
           args: --release --out dist -i 3.10 3.11 3.12 3.13 3.13t 3.14 3.14t pypy3.11
           working-directory: python
       - name: Build wheels — universal2
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
           target: universal2-apple-darwin
           args: --release --out dist -i 3.10 3.11 3.12 3.13 3.13t 3.14 3.14t pypy3.11
           working-directory: python
@@ -401,6 +411,7 @@ jobs:
       - name: Build wheels
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
           target: ${{ matrix.target }}
           args: --release --out dist -i ${{ matrix.interpreter }}
           working-directory: python
@@ -424,6 +435,7 @@ jobs:
       - name: Build sdist
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
+          maturin-version: ${{ env.MATURIN_VERSION }}
           command: sdist
           args: --out dist
           working-directory: python
