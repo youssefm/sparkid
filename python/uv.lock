@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 
 [[package]]
@@ -122,7 +122,7 @@ wheels = [
 
 [[package]]
 name = "sparkid"
-version = "2.2.1"
+version = "3.0.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
