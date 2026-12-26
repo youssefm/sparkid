@@ -25,7 +25,7 @@ id = sparkid()
 
 The function shares its name with the package, so `import sparkid` gives you the module: call `sparkid.sparkid()`, or import the function as above.
 
-`generate_id` and `generate_id_at` are deprecated aliases for `sparkid` and `sparkid_at`, kept until 3.0. The first access to either one emits a `DeprecationWarning`, which Python only shows by default in `__main__` and test runners. `from sparkid import *` counts as accessing both, so it warns too.
+Upgrading from 2.x? `generate_id` and `generate_id_at` were renamed to `sparkid` and `sparkid_at` in 3.0.
 
 ### Extract timestamp
 

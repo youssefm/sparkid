@@ -7,7 +7,6 @@ import sysconfig
 import threading
 import time
 import traceback
-import warnings
 from collections import Counter
 
 import pytest
@@ -677,35 +676,9 @@ class TestPublicAPI:
             "to_bytes",
             "from_bytes",
             "IdGenerator",
-            "generate_id",
-            "generate_id_at",
         ]
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", DeprecationWarning)
-            for name in module.__all__:
-                assert hasattr(module, name)
-
-    @pytest.mark.parametrize(
-        ("old_name", "new_name"),
-        [("generate_id", "sparkid"), ("generate_id_at", "sparkid_at")],
-    )
-    def test_deprecated_alias_warns_once(self, old_name, new_name):
-        import sparkid as module
-
-        # Drop any copy cached by an earlier access so the warning fires again.
-        module.__dict__.pop(old_name, None)
-        with pytest.warns(DeprecationWarning, match=f"use {new_name} instead"):
-            alias = getattr(module, old_name)
-        assert alias is getattr(module, new_name)
-        with warnings.catch_warnings():
-            warnings.simplefilter("error")
-            assert getattr(module, old_name) is alias
-
-    def test_unknown_attribute_raises(self):
-        import sparkid as module
-
-        with pytest.raises(AttributeError, match="no_such_name"):
-            module.no_such_name  # noqa: B018
+        for name in module.__all__:
+            assert hasattr(module, name)
 
 
 # ---------------------------------------------------------------------------

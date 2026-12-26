@@ -344,16 +344,6 @@ export function sparkidAt(timestamp: Date): string {
 }
 
 /**
- * @deprecated Use {@link sparkid} instead. `generateId` will be removed in 3.0.
- */
-export const generateId = sparkid;
-
-/**
- * @deprecated Use {@link sparkidAt} instead. `generateIdAt` will be removed in 3.0.
- */
-export const generateIdAt = sparkidAt;
-
-/**
  * Extract the embedded timestamp from a sparkid as a `Date`.
  *
  * Decodes the first 8 Base58 characters back to the original millisecond

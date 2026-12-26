@@ -423,23 +423,15 @@ describe("Public API", () => {
     assert.equal(typeof sparkid(), "string");
   });
 
-  it("sparkid, sparkidAt, extractTimestamp, MAX_TIMESTAMP, and the deprecated aliases are the named exports", async () => {
+  it("sparkid, sparkidAt, extractTimestamp, and MAX_TIMESTAMP are the named exports", async () => {
     const mod = await import("../src/index.ts");
     const exports = Object.keys(mod);
     assert.deepEqual(exports.sort(), [
       "MAX_TIMESTAMP",
       "extractTimestamp",
-      "generateId",
-      "generateIdAt",
       "sparkid",
       "sparkidAt",
     ]);
-  });
-
-  it("deprecated generateId and generateIdAt are the same functions as sparkid and sparkidAt", async () => {
-    const mod = await import("../src/index.ts");
-    assert.equal(mod.generateId, mod.sparkid);
-    assert.equal(mod.generateIdAt, mod.sparkidAt);
   });
 
   it("exported MAX_TIMESTAMP is the largest 8-char Base58 timestamp", async () => {

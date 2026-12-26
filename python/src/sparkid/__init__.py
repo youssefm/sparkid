@@ -2,9 +2,7 @@
 
 import os
 import sys
-import warnings
 import weakref
-from typing import TYPE_CHECKING, Any
 
 from sparkid._native import (
     IdGenerator as _RustIdGenerator,
@@ -74,47 +72,6 @@ if hasattr(os, "register_at_fork"):
     os.register_at_fork(after_in_child=_after_fork_in_child)
 
 
-# Deprecated names, removed in 3.0. Served through __getattr__ so that the
-# warning fires once, on first access, and calls through the old name pay no
-# per-call cost afterwards.
-_DEPRECATED_NAMES = {"generate_id": "sparkid", "generate_id_at": "sparkid_at"}
-
-
-if not TYPE_CHECKING:
-    # Runtime only: hidden from type checkers so that typos in attribute names
-    # still fail type checking instead of resolving to Any.
-    def __getattr__(name: str) -> Any:
-        if name not in _DEPRECATED_NAMES:
-            raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-        replacement_name = _DEPRECATED_NAMES[name]
-        replacement = globals()[replacement_name]
-        warnings.warn(
-            f"{name} is deprecated and will be removed in 3.0; "
-            f"use {replacement_name} instead",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        # Cache in the module namespace so later lookups skip __getattr__.
-        globals()[name] = replacement
-        return replacement
-
-else:
-    # Type checkers ship typing_extensions stubs, so this adds no runtime
-    # dependency; it lets editors flag the old names as deprecated.
-    from typing_extensions import deprecated
-
-    @deprecated(
-        "generate_id is deprecated and will be removed in 3.0; use sparkid instead"
-    )
-    def generate_id() -> str: ...
-
-    @deprecated(
-        "generate_id_at is deprecated and will be removed in 3.0; "
-        "use sparkid_at instead"
-    )
-    def generate_id_at(timestamp_ms: int) -> str: ...
-
-
 __all__ = [
     "sparkid",
     "sparkid_at",
@@ -122,7 +79,4 @@ __all__ = [
     "to_bytes",
     "from_bytes",
     "IdGenerator",
-    # Deprecated; kept so `from sparkid import *` keeps working until 3.0.
-    "generate_id",
-    "generate_id_at",
 ]

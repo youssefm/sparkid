@@ -23,7 +23,7 @@ const id = sparkid();
 // => "1ocmpHE1bFnygEBAPTzMK"
 ```
 
-`generateId` and `generateIdAt` are deprecated aliases for `sparkid` and `sparkidAt`, kept until 3.0.
+Upgrading from 2.x? `generateId` and `generateIdAt` were renamed to `sparkid` and `sparkidAt` in 3.0.
 
 ### Extract timestamp
 
