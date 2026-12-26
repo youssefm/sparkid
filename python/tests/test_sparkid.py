@@ -25,6 +25,15 @@ from sparkid._constants import ALPHABET, BASE, MAX_TIMESTAMP
 
 VALID_CHARS = frozenset(ALPHABET)
 
+# On Windows, PyPy (and CPython before 3.13) read time.time() from a clock that
+# only advances once per system tick, up to 15.625 ms. IDs use the precise
+# clock, so their timestamp can be ahead of time.time() by up to one tick.
+WINDOWS_CLOCK_TICK_MS = 16
+USES_TICK_CLOCK = (
+    time.get_clock_info("time").implementation == "GetSystemTimeAsFileTime()"
+)
+CLOCK_LAG_MS = WINDOWS_CLOCK_TICK_MS if USES_TICK_CLOCK else 0
+
 
 # ---------------------------------------------------------------------------
 # ID format
@@ -86,7 +95,7 @@ class TestTimestampEncoding:
         id_ = sparkid()
         after = int(time.time() * 1000)
         decoded = _decode_timestamp(id_[:8])
-        assert before <= decoded <= after
+        assert before <= decoded <= after + CLOCK_LAG_MS
 
     def test_prefix_increases_across_milliseconds(self):
         gen = IdGenerator()
@@ -692,7 +701,7 @@ class TestExtractTimestamp:
         id_ = sparkid()
         after = time.time_ns() // 1_000_000
         extracted_ms = extract_timestamp_ms(id_)
-        assert before - 5 <= extracted_ms <= after + 5
+        assert before <= extracted_ms <= after + CLOCK_LAG_MS
 
     def test_known_value(self):
         known_ms = 1700000000000
